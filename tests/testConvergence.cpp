@@ -55,6 +55,28 @@ TEST_CASE( "bla-tests", "[vector size test]" ) {
   REQUIRE(y.size() == 5);
 }
 
+TEST_CASE("convergenceSpring explicitEuler", "[explicitEuler]") {
+    double expectedOrder = 1;
+    std::array<double, 2> expectedSolution = {1, 0};
+    // coarser N (<= 64) not yet in the asymptotic range:
+    // the amplitude grow like exp(pi*tau), measured order is 1.11 at N=64
+    std::vector<int> steps = {128, 256, 512, 1024, 2048, 4096};
+    std::vector<std::array<double, 3>> results;
+    std::vector<double> orders;
+    for (int step_n: steps) {
+        std::array<double, 3> result = solveMassSpring<ExplicitEuler>(step_n);
+        std::array<double, 3> resultHalf = solveMassSpring<ExplicitEuler>(step_n * 2);
+        results.push_back(result);
+        double err = std::hypot(result[0] - expectedSolution[0], result[1] - expectedSolution[1]);
+        double errHalf = std::hypot(resultHalf[0] - expectedSolution[0], resultHalf[1] - expectedSolution[1]);
+        double order = std::log2(err / errHalf);
+        INFO("N = " << step_n << ", measured order = " << order);
+        orders.push_back(order);
+        REQUIRE((std::abs(order - expectedOrder) < 0.1));
+    }
+    printMedianOrder("explicitEuler", orders);
+}
+
 TEST_CASE("convergenceSpring improvedEuler", "[improvedEuler]") {
     double expectedOrder = 2;
     std::array<double, 2> expectedSolution = {1, 0};
