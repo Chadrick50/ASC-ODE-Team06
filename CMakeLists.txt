@@ -31,7 +31,7 @@ add_executable (rc_circuit_study demos/rc_circuit_study.cpp)
 target_link_libraries (rc_circuit_study PUBLIC nanoblas)
 
 enable_testing()
-add_executable(tests tests/testConvergence.cpp)
+add_executable(tests tests/testConvergence.cpp tests/testButcher.cpp)
 target_link_libraries(tests PRIVATE nanoblas Catch2::Catch2WithMain)
 
 include(CTest)
