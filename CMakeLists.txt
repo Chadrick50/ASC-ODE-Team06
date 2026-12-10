@@ -27,6 +27,9 @@ target_link_libraries (demo_autodiff PUBLIC nanoblas)
 add_executable(demo_legendre demos/legendre_test/demo_legendre.cpp)
 target_link_libraries(demo_legendre PUBLIC nanoblas)
 
+add_executable(demo_pendulum demos/pendulum_test/demo_pendulum.cpp)
+target_link_libraries(demo_pendulum PUBLIC nanoblas)
+
 enable_testing()
 add_executable(tests tests/testConvergence.cpp)
 target_link_libraries(tests PRIVATE nanoblas Catch2::Catch2WithMain)
