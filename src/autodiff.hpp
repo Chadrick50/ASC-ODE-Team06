@@ -104,6 +104,44 @@ namespace ASC_ode
     return result;
   }
 
+  template <size_t N, typename T>
+  AutoDiff<N, T> operator-(const AutoDiff<N, T>& a,
+                          const AutoDiff<N, T>& b)
+  {
+      AutoDiff<N, T> result(a.value() - b.value());
+
+      for (size_t i = 0; i < N; i++)
+          result.deriv()[i] = a.deriv()[i] - b.deriv()[i];
+
+      return result;
+  }
+
+  template <size_t N, typename T>
+  AutoDiff<N, T> operator/(const AutoDiff<N, T>& a,
+                          const AutoDiff<N, T>& b)
+  {
+      AutoDiff<N, T> result(a.value() / b.value());
+
+      for (size_t i = 0; i < N; i++)
+          result.deriv()[i] =
+              (a.deriv()[i] * b.value() -
+              a.value() * b.deriv()[i]) /
+              (b.value() * b.value());
+
+      return result;
+  }
+
+  template <size_t N, typename T>
+  AutoDiff<N, T> operator-(const AutoDiff<N, T>& a)
+  {
+      AutoDiff<N, T> result(-a.value());
+
+      for (size_t i = 0; i < N; i++)
+          result.deriv()[i] = -a.deriv()[i];
+
+      return result;
+  }
+
   // sin and cos of doubles must still be found next to the AutoDiff versions
   using std::sin;
   using std::cos;
@@ -132,7 +170,7 @@ namespace ASC_ode
   template <size_t N, typename T = double>
   AutoDiff<N, T> exp(const AutoDiff<N, T> &a)
   {
-    AutoDiff<N, T> result(sin(a.value()));
+    AutoDiff<N, T> result(exp(a.value()));
     for (size_t i = 0; i < N; i++)
       result.deriv()[i] = exp(a.value()) * a.deriv()[i];
     return result;
@@ -141,7 +179,7 @@ namespace ASC_ode
   template <size_t N, typename T = double>
   AutoDiff<N, T> log(const AutoDiff<N, T> &a)
   {
-    AutoDiff<N, T> result(sin(a.value()));
+    AutoDiff<N, T> result(log(a.value()));
     for (size_t i = 0; i < N; i++)
       result.deriv()[i] = (1/a.value()) * a.deriv()[i];
     return result;
