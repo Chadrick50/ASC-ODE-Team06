@@ -9,6 +9,7 @@
 #include <sstream>
 #include <string>
 
+#include <implicitRK.hpp>
 #include <explicitRK.hpp>
 #include <timestepper.hpp>
 #include <testODEs.hpp>
@@ -174,4 +175,45 @@ TEST_CASE("convergenceSpring explicitRK4", "[explicitRK4]") {
         REQUIRE((std::abs(order - expectedOrder) < 0.1));
     }
     printMedianOrder("explicitRK4", orders);
+}
+
+//Exercise 19.5: Gauss-Legendre (order 2s) and radau IIA (order 2s-1)
+
+Vector<> gaussNodes(int s) { Vector<> c(s), w(s); GaussLegendre(c, w); return c; }
+Vector<> radauNodes(int s) { Vector<> c(s), w(s); GaussRadau(c, w); return c; }
+
+// measures the order of the implicit RK method with nodes c, a and b from computeABfromC
+void checkOrderRK(const std::string &name, const Vector<> &c,
+                  const std::vector<int> &steps, double expectedOrder)
+{
+    auto [a, b] = computeABfromC(c);
+    Matrix<> A = a;   // named copies: structured bindings cannot be captured
+    Vector<> B = b;   // by a lambda with every compiler
+    auto makeRK = [&A, &B, &c](auto rhs) { return ImplicitRungeKutta(rhs, A, B, c); };
+
+    std::vector<double> orders;
+    for (int step_n : steps) {
+        auto result = solveMassSpringWith(step_n, makeRK);
+        auto resultHalf = solveMassSpringWith(step_n * 2, makeRK);
+        double err = std::hypot(result[0] - 1.0, result[1]);
+        double errHalf = std::hypot(resultHalf[0] - 1.0, resultHalf[1]);
+        double order = std::log2(err / errHalf);
+        INFO(name << ": N = " << step_n << ", measured order = " << order);
+        orders.push_back(order);
+        REQUIRE((std::abs(order - expectedOrder) < 0.1));
+    }
+    printMedianOrder(name.c_str(), orders);
+}
+
+// step counts: asymptotic range, but before rounding errors (~1e-14) dominate
+TEST_CASE("convergenceSpring Gauss-Legendre", "[gaussLegendre]") {
+    checkOrderRK("Gauss-Legendre s=1", gaussNodes(1), {32, 64, 128, 256, 512}, 2);
+    checkOrderRK("Gauss-Legendre s=2", gaussNodes(2), {16, 32, 64, 128, 256}, 4);
+    checkOrderRK("Gauss-Legendre s=3", gaussNodes(3), {8, 16, 32, 64}, 6);
+}
+
+TEST_CASE("convergenceSpring Radau IIA", "[radau]") {
+    checkOrderRK("Radau IIA s=1", radauNodes(1), {256, 512, 1024, 2048}, 1);
+    checkOrderRK("Radau IIA s=2", radauNodes(2), {16, 32, 64, 128, 256, 512}, 3);
+    checkOrderRK("Radau IIA s=3", radauNodes(3), {8, 16, 32, 64, 128}, 5);
 }
