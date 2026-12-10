@@ -29,6 +29,11 @@ target_link_libraries (convergence_study PUBLIC nanoblas)
 
 add_executable (rc_circuit_study demos/rc_circuit_study.cpp)
 target_link_libraries (rc_circuit_study PUBLIC nanoblas)
+add_executable(demo_legendre demos/legendre_test/demo_legendre.cpp)
+target_link_libraries(demo_legendre PUBLIC nanoblas)
+
+add_executable(demo_pendulum demos/pendulum_test/demo_pendulum.cpp)
+target_link_libraries(demo_pendulum PUBLIC nanoblas)
 
 enable_testing()
 add_executable(tests tests/testConvergence.cpp)
