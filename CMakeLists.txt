@@ -35,8 +35,14 @@ target_link_libraries(demo_legendre PUBLIC nanoblas)
 add_executable(demo_pendulum demos/pendulum_test/demo_pendulum.cpp)
 target_link_libraries(demo_pendulum PUBLIC nanoblas)
 
+add_executable (rk_convergence_study demos/rk_convergence_study.cpp)
+target_link_libraries (rk_convergence_study PUBLIC nanoblas)
+
+add_executable (rk_comparison demos/rk_comparison.cpp)
+target_link_libraries (rk_comparison PUBLIC nanoblas)
+
 enable_testing()
-add_executable(tests tests/testConvergence.cpp)
+add_executable(tests tests/testConvergence.cpp tests/testButcher.cpp)
 target_link_libraries(tests PRIVATE nanoblas Catch2::Catch2WithMain)
 
 include(CTest)
