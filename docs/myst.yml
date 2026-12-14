@@ -1,0 +1,22 @@
+version: 1
+project:
+  title: ASC-ODE
+  authors:
+    - name: Joe Smith
+  copyright: '2025'
+  github: JSchoeberl/IntroSC.git
+  bibliography:
+    - references.bib
+  exports:
+    - format: pdf
+      template: plain_latex_book
+      output: exports/book.pdf
+  toc:
+    - file: intro.md
+    - file: timesteppers.md
+    - file: newtonsolver.md
+site:
+  options:
+    logo: ASC_Logo_transparent_300ppi_RGB.png
+    folders: true
+  template: book-theme

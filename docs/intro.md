@@ -56,12 +56,3 @@ To configure and build some tests do
     cd build
     cmake ..
     make
-    
-
-## Available time-stepping methods are
-...
-
-
-
-
-   

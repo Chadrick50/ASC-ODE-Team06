@@ -39,3 +39,6 @@ build
 
 docs/_build
 demos/output*.txt
+
+# MyST build outputs
+_build
