@@ -1,6 +1,9 @@
 # Plots for the RC circuit study for ex 17.4.1
 # Run from the build directory after ./rc_circuit_study
 import numpy as np
+from pathlib import Path
+# figures are saved directly into docs/pictures (relative to this script)
+PICTURES = Path(__file__).resolve().parent.parent / "docs" / "pictures"
 import matplotlib.pyplot as plt
 
 omega = 100 * np.pi
@@ -36,5 +39,5 @@ for setname, (R, C) in sets.items():
         ax.set_ylabel("$U_C(t)$")
     fig.suptitle(rf"RC circuit: $R = {R:g}$, $C = {C:g}$, $RC = {R * C:g}$")
     fig.tight_layout()
-    fig.savefig(f"rc_study_{setname}.png", dpi=150)
+    fig.savefig(PICTURES / f"rc_study_{setname}.png", dpi=150)
     print(f"saved rc_study_{setname}.png")

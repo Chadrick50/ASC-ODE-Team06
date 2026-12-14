@@ -29,6 +29,7 @@ target_link_libraries (convergence_study PUBLIC nanoblas)
 
 add_executable (rc_circuit_study demos/rc_circuit_study.cpp)
 target_link_libraries (rc_circuit_study PUBLIC nanoblas)
+
 add_executable(demo_legendre demos/legendre_test/demo_legendre.cpp)
 target_link_libraries(demo_legendre PUBLIC nanoblas)
 
@@ -41,8 +42,11 @@ target_link_libraries (rk_convergence_study PUBLIC nanoblas)
 add_executable (rk_comparison demos/rk_comparison.cpp)
 target_link_libraries (rk_comparison PUBLIC nanoblas)
 
+add_executable (gauss_points demos/gauss_points.cpp)
+target_link_libraries (gauss_points PUBLIC nanoblas)
+
 enable_testing()
-add_executable(tests tests/testConvergence.cpp tests/testButcher.cpp)
+add_executable(tests tests/testConvergence.cpp tests/testButcher.cpp tests/testGaussPoints.cpp)
 target_link_libraries(tests PRIVATE nanoblas Catch2::Catch2WithMain)
 
 include(CTest)
