@@ -1,6 +1,9 @@
 # plots for comparison of RK methods
 # Run from the build directory after ./rk_comparison
 import numpy as np
+from pathlib import Path
+# figures are saved directly into docs/pictures (relative to this script)
+PICTURES = Path(__file__).resolve().parent.parent / "docs" / "pictures"
 import matplotlib.pyplot as plt
 
 methods = {"RK4": "RK4 (explicit, order 4)",
@@ -20,7 +23,7 @@ plt.title(r"Mass-spring system, 50 periods, tau = 0.5")
 plt.grid(alpha=0.3)
 plt.legend()
 plt.tight_layout()
-plt.savefig("rk_comparison_energy.png", dpi=150)
+plt.savefig(PICTURES / "rk_comparison_energy.png", dpi=150)
 print("saved rk_comparison_energy.png")
 
 # part2: higher order solvers for stiff RC-ciruit
@@ -66,5 +69,5 @@ axes[0, 0].set_ylabel("$U_C(t)$")
 axes[1, 0].set_ylabel(r"error $|U_C^{num}(t) - U_C(t)|$")
 fig.suptitle(r"Stiff RC circuit: $R = 100$, $C = 10^{-6}$, $\lambda = -1/(RC) = -10^4$")
 fig.tight_layout()
-fig.savefig("rk_comparison_rc.png", dpi=150)
+fig.savefig(PICTURES / "rk_comparison_rc.png", dpi=150)
 print("saved rk_comparison_rc.png")

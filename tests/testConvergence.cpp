@@ -177,7 +177,7 @@ TEST_CASE("convergenceSpring explicitRK4", "[explicitRK4]") {
     printMedianOrder("explicitRK4", orders);
 }
 
-//Exercise 19.5: Gauss-Legendre (order 2s) and radau IIA (order 2s-1)
+//Exercise 19.5: Gauss-Legendre and radau IIA
 
 Vector<> gaussNodes(int s) { Vector<> c(s), w(s); GaussLegendre(c, w); return c; }
 Vector<> radauNodes(int s) { Vector<> c(s), w(s); GaussRadau(c, w); return c; }

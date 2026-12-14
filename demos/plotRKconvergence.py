@@ -2,6 +2,9 @@
 # run: from the build directory after ./rk_convergence_study
 
 import numpy as np
+from pathlib import Path
+# figures are saved directly into docs/pictures (relative to this script)
+PICTURES = Path(__file__).resolve().parent.parent / "docs" / "pictures"
 import matplotlib.pyplot as plt
 
 data = np.loadtxt("rk_convergence.txt")
@@ -28,7 +31,7 @@ for ax, (title, methods) in zip(axes, groups.items()):
     ax.grid(True, which="both", alpha=0.3)
     ax.legend(fontsize=8)
 axes[0].set_ylabel(r"error |y_N - y(T)|")
-fig.suptitle("Convergence of implicit Runge-Kutta methods (mass-spring, T = 2/pi)")
+fig.suptitle("Convergence of implicit Runge-Kutta methods (mass-spring, T = 2*pi)")
 fig.tight_layout()
-fig.savefig("rk_convergence.png", dpi=150)
+fig.savefig(PICTURES / "rk_convergence.png", dpi=150)
 print("saved rk_convergence.png")

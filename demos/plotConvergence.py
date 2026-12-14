@@ -1,6 +1,9 @@
 # plotting of the error vs. time step, for exercise 17.4.1
 # run from the build directory after ./convergence_study
 import numpy as np
+from pathlib import Path
+# figures are saved directly into docs/pictures (relative to this script)
+PICTURES = Path(__file__).resolve().parent.parent / "docs" / "pictures"
 import matplotlib.pyplot as plt
 
 data = np.loadtxt("convergence.txt")
@@ -26,5 +29,5 @@ plt.title("Convergence for the mass-spring system")
 plt.grid(True, which="both", alpha=0.3)
 plt.legend()
 plt.tight_layout()
-plt.savefig("convergence_massspring.png", dpi=150)
+plt.savefig(PICTURES / "convergence_massspring.png", dpi=150)
 print("saved convergence_massspring.png")
