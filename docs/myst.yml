@@ -4,8 +4,10 @@ project:
   title: ASC-ODE
   description: A C++ library for solving ordinary differential equations
   authors:
+    - name: Eric Ettlinger
+    - name: Piotr Kluba
+    - name: Matthew Lysenko
     - name: Tom Necker
-    - name:          # put your names here
   github: https://github.com/TUWien-ASC/ASC-ODE-Team06   # change to your fork
   toc:
     - file: intro.md
