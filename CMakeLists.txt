@@ -14,6 +14,7 @@ include_directories(src nanoblas/src)
 
 add_subdirectory (nanoblas)
 
+add_subdirectory (mechsystem)
 
 add_executable (test_mass_spring demos/test_mass_spring.cpp)
 target_link_libraries (test_mass_spring PUBLIC nanoblas)
