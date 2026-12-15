@@ -12,6 +12,7 @@ project:
   toc:
     - file: intro.md
     - file: chapter19.md
+    - file: chapter21.md
     # add more pages of your user manual here, e.g.
     # - file: timesteppers.md
 

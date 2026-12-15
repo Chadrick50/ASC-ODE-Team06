@@ -1,5 +1,7 @@
 add_executable (test_mechsystem mass_spring.cpp)
 
+add_executable (pendulum_constraint pendulum_constraint.cpp)
+
 find_package(Python 3.8 COMPONENTS Interpreter Development REQUIRED)
 
 execute_process(
