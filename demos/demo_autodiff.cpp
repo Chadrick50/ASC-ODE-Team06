@@ -8,7 +8,7 @@ using namespace ASC_ode;
 template <typename T>
 T func1 (T x, T y)
 {
-  return x * sin(y);
+  return cos(x) * sin(y);
 }
 
 

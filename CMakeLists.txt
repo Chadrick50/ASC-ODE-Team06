@@ -29,6 +29,8 @@ target_link_libraries (convergence_study PUBLIC nanoblas)
 
 add_executable (rc_circuit_study demos/rc_circuit_study.cpp)
 target_link_libraries (rc_circuit_study PUBLIC nanoblas)
+add_executable(demo_nonlinear demos/autodiff_nonlinear_test/demo_nonlinear.cpp)
+target_link_libraries(demo_nonlinear PUBLIC nanoblas)
 
 add_executable(demo_legendre demos/legendre_test/demo_legendre.cpp)
 target_link_libraries(demo_legendre PUBLIC nanoblas)
