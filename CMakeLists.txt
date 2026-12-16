@@ -24,6 +24,9 @@ target_link_libraries (test_RC_circuit PUBLIC nanoblas)
 add_executable (demo_autodiff demos/demo_autodiff.cpp)
 target_link_libraries (demo_autodiff PUBLIC nanoblas)
 
+add_executable(demo_nonlinear demos/autodiff_nonlinear_test/demo_nonlinear.cpp)
+target_link_libraries(demo_nonlinear PUBLIC nanoblas)
+
 add_executable(demo_legendre demos/legendre_test/demo_legendre.cpp)
 target_link_libraries(demo_legendre PUBLIC nanoblas)
 
