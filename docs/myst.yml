@@ -15,6 +15,7 @@ project:
     - file: intro.md
     - file: timesteppers.md
     - file: newtonsolver.md
+    - file: ode_demos.md
 site:
   options:
     logo: ASC_Logo_transparent_300ppi_RGB.png

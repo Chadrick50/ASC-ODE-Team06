@@ -117,18 +117,3 @@ void doStep(double tau, VectorView<double> y) override
 ```
 
 $f(y)$ is evalulated. Following this, the function is implemented in a similar manner to the prior Implicit Euler method. ```m_equ``` is set up as an ODE of ```ynew```, and evaluated with the Newton Solver.
-
-## Time-Stepping Convergence: Mass Spring Example
-
-![image](./pictures/convergence_massspring.png)
-
-The above image is a logarithmic error-convergence diagram, relating the approximation error of the above time-steppers with the time step $\tau$, for a mass-spring system.
-
-```C++
-void evaluate(VectorView<double> x, VectorView<double> f) const override {
-    f(0) = x(1);
-    f(1) = -stiffness / mass * x(0);
-}
-```
-
-The system state is represented with $f(x) = $
