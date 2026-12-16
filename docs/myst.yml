@@ -14,7 +14,9 @@ project:
     - file: chapter18.md
     - file: chapter19.md
     # add more pages of your user manual here, e.g.
-    # - file: timesteppers.md
+    - file: c17_timesteppers.md
+    - file: c17_ode_demos.md
+    - file: c17_newtonsolver.md
 
 site:
   template: book-theme
