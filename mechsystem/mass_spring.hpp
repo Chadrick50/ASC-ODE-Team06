@@ -221,9 +221,91 @@ public:
       fmat.row(i) *= 1.0/mss.masses()[i].mass;
   }
   
+    // evaluate with the exact jacobian
   virtual void evaluateDeriv (VectorView<double> x, MatrixView<double> df) const override
   {
-    // numerical differentiation, the exact derivative is an exercise
+    df = 0.0;
+    size_t nm = mss.masses().size();
+    size_t nc = mss.constraints().size();
+    auto xmat = x.range(0, D*nm).asMatrix(nm, D);
+
+    auto position = [&](Connector c)
+    {
+      Vec<D> p;
+      if (c.type == Connector::FIX)
+        p = mss.fixes()[c.nr].pos;
+      else
+        p = xmat.row(c.nr);
+      return p;
+    };
+
+    // adds the D x D block B(a,b) at (rows of ci, columns of cj), if both are masses
+    auto addBlock = [&](Connector ci, Connector cj, auto B)
+    {
+      if (ci.type != Connector::MASS || cj.type != Connector::MASS) return;
+      for (int a = 0; a < D; a++)
+        for (int b = 0; b < D; b++)
+          df(D*ci.nr+a, D*cj.nr+b) += B(a,b);
+    };
+
+    // springs: F1 = k (|r|-L) r/|r| with r = p2-p1, F2 = -F1
+    for (auto spring : mss.springs())
+      {
+        auto [c1,c2] = spring.connectors;
+        Vec<D> r = position(c2) - position(c1);
+        double len = norm(r);
+        Vec<D> n = 1.0/len * r;
+        double k = spring.stiffness;
+        double s = (len - spring.length) / len;
+        // K = dF1/dp2 = k ( n n^T + (|r|-L)/|r| (I - n n^T) )
+        auto K    = [&](int a, int b) { return  k * (n(a)*n(b) + s*((a==b ? 1.0 : 0.0) - n(a)*n(b))); };
+        auto negK = [&](int a, int b) { return -K(a,b); };
+        addBlock (c1, c2, K);
+        addBlock (c1, c1, negK);
+        addBlock (c2, c1, K);
+        addBlock (c2, c2, negK);
+      }
+
+    // constraints: force 2 lambda d on c1, -2 lambda d on c2, equation |d|^2 - l^2, d = p1-p2
+    for (size_t k = 0; k < nc; k++)
+      {
+        auto [c1,c2] = mss.constraints()[k].connectors;
+        Vec<D> d = position(c1) - position(c2);
+        size_t row = D*nm + k;            
+        double lam = x(row);
+
+        auto plus  = [&](int a, int b) { return a==b ?  2*lam : 0.0; };
+        auto minus = [&](int a, int b) { return a==b ? -2*lam : 0.0; };
+        addBlock (c1, c1, plus);
+        addBlock (c2, c2, plus);
+        addBlock (c1, c2, minus);
+        addBlock (c2, c1, minus);
+
+        for (int a = 0; a < D; a++)
+          {
+            if (c1.type == Connector::MASS)
+              {
+                df(D*c1.nr+a, row) += 2*d(a);   
+                df(row, D*c1.nr+a) += 2*d(a);   
+              }
+            if (c2.type == Connector::MASS)
+              {
+                df(D*c2.nr+a, row) -= 2*d(a);
+                df(row, D*c2.nr+a) -= 2*d(a);
+              }
+          }
+      }
+
+    // rows of the masses are divided by the mass, as in evaluate
+    for (size_t i = 0; i < nm; i++)
+      for (int a = 0; a < D; a++)
+        for (size_t col = 0; col < dimX(); col++)
+          df(D*i+a, col) *= 1.0/mss.masses()[i].mass;
+  }
+
+  // numerical derivative, kept to test the exact one
+  void evaluateDerivNumeric (VectorView<double> x, MatrixView<double> df) const
+  {
     double eps = 1e-8;
     Vector<> xl(dimX()), xr(dimX()), fl(dimF()), fr(dimF());
     for (size_t i = 0; i < dimX(); i++)
@@ -237,7 +319,6 @@ public:
         df.col(i) = 1/(2*eps) * (fr-fl);
       }
   }
-  
 };
 
 // simulate the system with the generalized alpha method:
