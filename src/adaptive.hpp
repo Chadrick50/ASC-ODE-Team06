@@ -190,7 +190,7 @@ namespace ASC_ode
                         << "tau = " << tau << "\n"
                         << "error = " << error << "\n"
                         << "allowed error = " << tau * tol << "\n";
-                    throw std::runtime_error(
+                throw std::runtime_error(
                         "SolveODE_Adaptive: step size too small "
                         "after Newton failure");
 
