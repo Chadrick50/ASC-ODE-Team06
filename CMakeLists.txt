@@ -46,6 +46,9 @@ target_link_libraries (rk_comparison PUBLIC nanoblas)
 add_executable (gauss_points demos/gauss_points.cpp)
 target_link_libraries (gauss_points PUBLIC nanoblas)
 
+add_executable (pendulum_energy demos/pendulum_energy.cpp)
+target_link_libraries (pendulum_energy PUBLIC nanoblas)
+
 enable_testing()
 add_executable(tests tests/testConvergence.cpp tests/testButcher.cpp tests/testGaussPoints.cpp tests/testConstraint.cpp)
 target_link_libraries(tests PRIVATE nanoblas Catch2::Catch2WithMain)
