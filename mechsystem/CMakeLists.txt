@@ -4,6 +4,8 @@ add_executable (pendulum_constraint pendulum_constraint.cpp)
 
 add_executable (pendulum_dae pendulum_dae.cpp)
 
+add_executable (chain_verlet chain_verlet.cpp)
+
 find_package(Python 3.8 COMPONENTS Interpreter Development REQUIRED)
 
 execute_process(

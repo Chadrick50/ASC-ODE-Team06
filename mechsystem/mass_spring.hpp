@@ -5,6 +5,8 @@
 #include <timestepper.hpp>
 #include <functional>
 #include "Newmark.hpp"
+#include <stdexcept>
+#include <verlet.hpp>
 
 using namespace ASC_ode;
 
@@ -360,5 +362,33 @@ void SimulateMSS (MassSpringSystem<D> & mss, double tend, int steps, double rhoi
       cons[k].dlambda = dx(ndofs+k);
       cons[k].ddlambda = ddx(ndofs+k);
     }
+}
+
+// Stoermer-Verlet for systems without constraints, chapter 21
+// The callback receives the coordinates of the masses after every step
+template <int D>
+void SimulateMSS_Verlet (MassSpringSystem<D> & mss, double tend, int steps,
+                         std::function<void(double,VectorView<double>)> callback = nullptr)
+{
+  if (mss.constraints().size() > 0)
+    throw std::invalid_argument("SimulateMSS_Verlet: constraints are not supported");
+
+  auto acc = std::make_shared<MSS_Function<D>>(mss);
+  size_t n = D*mss.masses().size();
+  auto rhs = std::make_shared<SecondOrderAsFirstOrder>(acc);
+  StoermerVerlet stepper(rhs);
+
+  Vector<> y(2*n), ddx(n);                      // y = (positions, velocities)
+  mss.getState (y.range(0, n), y.range(n, 2*n), ddx);
+
+  double tau = tend / steps;
+  for (int i = 0; i < steps; i++)
+    {
+      stepper.doStep (tau, y);
+      if (callback) callback ((i+1)*tau, y.range(0, n));
+    }
+
+  acc->evaluate (y.range(0, n), ddx);
+  mss.setState (y.range(0, n), y.range(n, 2*n), ddx);
 }
 #endif
