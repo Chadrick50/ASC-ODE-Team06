@@ -1,6 +1,7 @@
 
 #include "../../src/autodiff.hpp"
 #include "../../src/nonlinfunc.hpp"
+#include "../../src/nonlinfunc_ad.hpp"
 #include <vector.hpp>
 #include <matrix.hpp>
 
