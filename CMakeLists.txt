@@ -45,6 +45,9 @@ enable_testing()
 add_executable(tests tests/testConvergence.cpp tests/testButcher.cpp)
 target_link_libraries(tests PRIVATE nanoblas Catch2::Catch2WithMain)
 
+add_executable(adaptive_test demos/adaptive_test.cpp)
+target_link_libraries(adaptive_test PUBLIC nanoblas)
+
 include(CTest)
 include(Catch)
 catch_discover_tests(tests)
