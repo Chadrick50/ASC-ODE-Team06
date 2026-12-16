@@ -4,9 +4,9 @@ Chapter 18 introduces differentiation to the class of non-linear functions. Two 
 
 ## Numerical differentiation
 The derivative at a point $x$ can be approximated by the central difference quotient. It combines the two-sided difference quotient of every direction. For each partial derivative, the approximation is given by:
-$$
+\[
 \frac{\partial f}{\partial x_i}(x) \approx \frac{f(x + \varepsilon e_i) - f(x - \varepsilon e_i)}{2 \varepsilon}.
-$$
+\]
 The vectors $e_i$ represent the $i^{th}$ unit vector of the vector space basis and $\varepsilon$ represents the used step size. Due to the origin of this formula, it can easily be verified that the approximation error is $O(\varepsilon^2)$.
 It is important to note, that the value for $\varepsilon$ has to be chosen carefully, as small values increase the accuracy of the approximation, but can also cause issues due to cancellation.
 The implementation is provided in `src/nonlinfunc_ad.hpp`.
@@ -20,18 +20,18 @@ For the implementation, the function values and the values of their derivative a
 ### Additional operators
 To fully be able to differentiate functions of the `nonlinfunc` class, three more elementary operators were added to `AutoDiff`:
 * Subtraction of two functions:
-$$
+\[
 \frac{\partial (f - g)}{\partial x_i}(x) = \frac{\partial f}{\partial x_i}(x) - \frac{\partial g}{\partial x_i}(x)
-$$
+\]
 
-* Quotient of two functions for $g(x) \ineq 0$:
-$$
+* Quotient of two functions for $g(x) \neq 0$:
+\[
 \frac{\partial }{\partial x_i} \frac{f}{g}(x) = \frac{\frac{\partial f}{\partial x_i} g - f \frac{\partial g}{\partial x_i}}{g^2} (x)
-$$
+\]
 * Additive inverse of a function:
-$$
+\[
 \frac{\partial -f}{\partial x_i} = -\frac{\partial f}{\partial x_i}
-$$ 
+\]
 
 ### Additional elementary functions
 To increase the range of use, additional building blocks were implemented. In the same fashion as the `sin` function and its derivative, also `cos`, `exp` and `log` are added to `autodiff.hpp`.
@@ -45,13 +45,13 @@ A small test is conducted on the function $f(x, y):=cos(x) * sin(y)$ at $(x, y) 
 
 ### Test on Legendre-polynomials
 Another interesting test case for the `nonlinear-function` and `AutoDiff` classes are the Legendre-polynomials. They are recursively defined as follows:
-$$
+\[
 \begin{eqnarray*}
   P_0(x) & = & 1 \\
   P_1(x) & = & x \\
   P_n(x) & = & \frac{2n-1}{n} x P_{n-1}(x) - \frac{n-1}{n} P_{n-2}(x) \qquad n \geq 2
   \end{eqnarray*}
-$$
+\]
 We test the classes for polynomials up to order 5 in the intervall $x \in [-1, 1]$. For this test the Legendre-polynomials are initialized as members of the `AutoDiff` class. They are then evaluated on the intervall $x \in [-1, 1]$ using a step size of $1e-9$. The derivative is calculated using automatic differentation and both the function values and the values of the derivative are stored in a `.csv` file in `/demos/legendre_test/`. Afterwards a Python script, using `matplotlib.pyplot` creates a plot for the Legendre-polynomials and their derivatives. 
 The values for the Legendre-polynomials themselves can be seen in the following plot:
 '''{figure} pictures/legendre_polynomials.png
