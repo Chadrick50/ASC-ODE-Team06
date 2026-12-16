@@ -35,7 +35,9 @@ PYBIND11_MODULE(mass_spring, m) {
                     [](Mass<3> & m) { return m.mass; },
                     [](Mass<3> & m, double mass) { m.mass = mass; })
       .def_property_readonly("pos",
-                             [](Mass<3> & m) { return m.pos.data(); });
+                             [](Mass<3> & m) { return m.pos.data(); })
+      .def_property_readonly("vel",
+                             [](Mass<3> & m) { return m.vel.data(); });
     ;
 
     m.def("Mass", [](double m, std::array<double,3> p)
@@ -43,6 +45,13 @@ PYBIND11_MODULE(mass_spring, m) {
       return Mass<3>{m, { p[0], p[1], p[2] }};
     });
 
+        // mass with initial velocity
+    m.def("Mass", [](double m, std::array<double,3> p, std::array<double,3> v)
+    {
+      Mass<3> mass{m, { p[0], p[1], p[2] }};
+      mass.vel = Vec<3>{ v[0], v[1], v[2] };
+      return mass;
+    });
 
 
     py::class_<Fix<2>> (m, "Fix2d")
@@ -73,7 +82,14 @@ PYBIND11_MODULE(mass_spring, m) {
                              [](Spring & s) { return s.connectors; })
       ;
 
-    
+    py::class_<DistanceConstraint> (m, "DistanceConstraint")
+      .def(py::init<double, std::array<Connector,2>>())
+      .def_property_readonly("connectors",
+                            [](DistanceConstraint & c) { return c.connectors; })
+      .def_readonly("length", &DistanceConstraint::length)
+      .def_readonly("lam", &DistanceConstraint::lambda)   // "lambda" is a Python keyword
+      ;
+
     py::bind_vector<std::vector<Mass<3>>>(m, "Masses3d");
     py::bind_vector<std::vector<Fix<3>>>(m, "Fixes3d");
     py::bind_vector<std::vector<Spring>>(m, "Springs");        
@@ -97,6 +113,8 @@ PYBIND11_MODULE(mass_spring, m) {
       .def("add", [](MassSpringSystem<3> & mss, Mass<3> m) { return mss.addMass(m); })
       .def("add", [](MassSpringSystem<3> & mss, Fix<3> f) { return mss.addFix(f); })
       .def("add", [](MassSpringSystem<3> & mss, Spring s) { return mss.addSpring(s); })
+      .def("add", [](MassSpringSystem<3> & mss, DistanceConstraint c) { return mss.addDistanceConstraint(c); })
+      .def_property_readonly("constraints", [](MassSpringSystem<3> & mss) { return mss.constraints(); })
       .def_property_readonly("masses", [](MassSpringSystem<3> & mss) -> auto& { return mss.masses(); })
       .def_property_readonly("fixes", [](MassSpringSystem<3> & mss) -> auto& { return mss.fixes(); })
       .def_property_readonly("springs", [](MassSpringSystem<3> & mss) -> auto& { return mss.springs(); })
@@ -114,18 +132,11 @@ PYBIND11_MODULE(mass_spring, m) {
       })
 
       .def("simulate", [](MassSpringSystem<3> & mss, double tend, size_t steps) {
-        Vector<> x(3*mss.masses().size());
-        Vector<> dx(3*mss.masses().size());
-        Vector<> ddx(3*mss.masses().size());
-        mss.getState (x, dx, ddx);
+        // generalized alpha with rho_inf = 0.8, including the Lagrange multipliers
+        SimulateMSS (mss, tend, int(steps), 0.8);
+      });
 
-        auto mss_func = std::make_shared<MSS_Function<3>> (mss);
-        auto mass = std::make_shared<IdentityFunction> (x.size());
-
-        SolveODE_Alpha(tend, steps, 0.8, x, dx, ddx, mss_func, mass);
-
-        mss.setState (x, dx, ddx);  
-    });
+    
 
 
   

@@ -61,6 +61,8 @@ class DistanceConstraint
 public:
   double length;
   std::array<Connector,2> connectors;
+  // Lagrange multiplier and its time derivatives, kept between calls of SimulateMSS
+  double lambda = 0, dlambda = 0, ddlambda = 0;
 };
 
 template <int D>
@@ -334,14 +336,29 @@ void SimulateMSS (MassSpringSystem<D> & mss, double tend, int steps, double rhoi
   size_t ndofs = D*mss.masses().size();
   auto mass = std::make_shared<Projector>(dim, 0, ndofs);
 
-  Vector<> x(dim), dx(dim), ddx(dim);
-  x = 0.0; dx = 0.0; ddx = 0.0;
+    Vector<> x(dim), dx(dim), ddx(dim);
   mss.getState (x.range(0, ndofs), dx.range(0, ndofs), ddx.range(0, ndofs));
-  rhs->evaluate (x, ddx);            // initial acceleration (multipliers 0)
-  ddx.range(ndofs, dim) = 0.0;
+
+  // multipliers and their derivatives are stored in the constraints
+  auto & cons = mss.constraints();
+  for (size_t k = 0; k < cons.size(); k++)
+    {
+      x(ndofs+k) = cons[k].lambda;
+      dx(ndofs+k) = cons[k].dlambda;
+    }
+
+  rhs->evaluate (x, ddx);            // accelerations consistent with the current multipliers
+  for (size_t k = 0; k < cons.size(); k++)
+    ddx(ndofs+k) = cons[k].ddlambda;
 
   SolveODE_Alpha (tend, steps, rhoinf, x, dx, ddx, rhs, mass, callback);
 
   mss.setState (x.range(0, ndofs), dx.range(0, ndofs), ddx.range(0, ndofs));
+  for (size_t k = 0; k < cons.size(); k++)
+    {
+      cons[k].lambda = x(ndofs+k);
+      cons[k].dlambda = dx(ndofs+k);
+      cons[k].ddlambda = ddx(ndofs+k);
+    }
 }
 #endif
