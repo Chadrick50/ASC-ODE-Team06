@@ -32,36 +32,15 @@ To fully support the differentiation of functions of the `NonlinearFunction` cla
 
 * **Subtraction of two functions:**
 
-$$
-\frac{\partial (f-g)}{\partial x_i}(x)
-=
-\frac{\partial f}{\partial x_i}(x)
--
-\frac{\partial g}{\partial x_i}(x)
-$$
+$\frac{\partial (f-g)}{\partial x_i}(x) = \frac{\partial f}{\partial x_i}(x) - \frac{\partial g}{\partial x_i}(x)$
 
 * **Quotient of two functions**, for $g(x)\neq 0$:
 
-$$
-\frac{\partial}{\partial x_i}
-\left(\frac{f}{g}\right)(x)
-=
-\frac{
-\frac{\partial f}{\partial x_i}(x)g(x)
--
-f(x)\frac{\partial g}{\partial x_i}(x)
-}{
-g(x)^2
-}
-$$
+$\frac{\partial}{\partial x_i}\left(\frac{f}{g}\right)(x) = \frac{\frac{\partial f}{\partial x_i}(x)g(x) - f(x)\frac{\partial g}{\partial x_i}(x)}{g(x)^2}$
 
 * **Additive inverse of a function:**
 
-$$
-\frac{\partial (-f)}{\partial x_i}(x)
-=
--\frac{\partial f}{\partial x_i}(x)
-$$
+$\frac{\partial (-f)}{\partial x_i}(x) = -\frac{\partial f}{\partial x_i}(x)$
 
 ### Additional Elementary Functions
 
@@ -102,13 +81,13 @@ The values of the Legendre polynomials themselves can be seen in the following p
 
 ![Legendre polynomials of maximum degree 5 evaluated on [-1, 1]](pictures/legendre_polynomials.png)
 
-*Figure 1: Legendre polynomials of maximum degree 5 evaluated on $[-1,1]$.*
+*Figure 1: Legendre polynomials of maximum degree 5 evaluated on [-1,1].*
 
 For the derivatives of the polynomials, we expect a similar-looking plot. However, the degree of each polynomial should be reduced by one.
 
 ![Derivatives of Legendre polynomials of maximum degree 5 evaluated on [-1, 1]](pictures/legendre_derivatives.png)
 
-*Figure 2: Derivatives of Legendre polynomials of maximum degree 5 evaluated on $[-1,1]$.*
+*Figure 2: Derivatives of Legendre polynomials of maximum degree 5 evaluated on [-1,1].*
 
 ### Pendulum Test
 
