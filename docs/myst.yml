@@ -11,6 +11,7 @@ project:
   github: https://github.com/TUWien-ASC/ASC-ODE-Team06   # change to your fork
   toc:
     - file: intro.md
+    - file: chapter18.md
     - file: chapter19.md
     # add more pages of your user manual here, e.g.
     # - file: timesteppers.md
