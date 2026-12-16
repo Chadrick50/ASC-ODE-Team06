@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <limits>
+#include <iostream>
 
 #include "timestepper.hpp"
 
@@ -184,6 +185,11 @@ namespace ASC_ode
 
                 if (tau <= std::numeric_limits<double>::epsilon()
                             * std::max(1.0, std::abs(t)))
+                    std::cerr << "Adaptive solver diagnostic:\n"
+                        << "t = " << t << "\n"
+                        << "tau = " << tau << "\n"
+                        << "error = " << error << "\n"
+                        << "allowed error = " << tau * tol << "\n";
                     throw std::runtime_error(
                         "SolveODE_Adaptive: step size too small "
                         "after Newton failure");

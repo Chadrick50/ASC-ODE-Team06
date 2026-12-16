@@ -51,6 +51,9 @@ target_link_libraries(adaptive_test PUBLIC nanoblas)
 add_executable(rk_order_test demos/chapter20_tests/rk_order_test.cpp)
 target_link_libraries(adaptive_test PUBLIC nanoblas)
 
+add_executable(arenstorf_test demos/chapter20_tests/arenstorf_test.cpp)
+target_link_libraries(arenstorf_test PUBLIC nanoblas)
+
 include(CTest)
 include(Catch)
 catch_discover_tests(tests)
