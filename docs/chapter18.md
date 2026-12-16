@@ -1,110 +1,151 @@
-# Autodiff
+# Automatic Differentiation
 
-Chapter 18 introduces differentiation to the class of non-linear functions. Two separate methods are implmented, numerical differentiation via the central difference quotient and automatic differentiation. Differentiation is especially useful for methods where the Jacobian matrix is required, such as Newton's method, which in turn can be utilized in implicit ODE solvers. 
+Chapter 18 introduces differentiation to the class of nonlinear functions. Two different methods are implemented: numerical differentiation using the central difference quotient and automatic differentiation. Differentiation is particularly useful for methods that require the Jacobian matrix, such as Newton's method, which can in turn be used in implicit ODE solvers.
 
-## Numerical differentiation
-The derivative at a point $x$ can be approximated by the central difference quotient. It combines the two-sided difference quotient of every direction. For each partial derivative, the approximation is given by:
-\[
-\frac{\partial f}{\partial x_i}(x) \approx \frac{f(x + \varepsilon e_i) - f(x - \varepsilon e_i)}{2 \varepsilon}.
-\]
-The vectors $e_i$ represent the $i^{th}$ unit vector of the vector space basis and $\varepsilon$ represents the used step size. Due to the origin of this formula, it can easily be verified that the approximation error is $O(\varepsilon^2)$.
-It is important to note, that the value for $\varepsilon$ has to be chosen carefully, as small values increase the accuracy of the approximation, but can also cause issues due to cancellation.
+## Numerical Differentiation
+
+The derivative at a point $x$ can be approximated using the central difference quotient. It combines the two-sided difference quotient in each coordinate direction. For each partial derivative, the approximation is given by:
+
+$$
+\frac{\partial f}{\partial x_i}(x)
+\approx
+\frac{f(x+\varepsilon e_i)-f(x-\varepsilon e_i)}{2\varepsilon}.
+$$
+
+The vectors $e_i$ represent the $i$-th unit vector of the vector space basis, and $\varepsilon$ represents the chosen step size. Due to the symmetry of this formula, the approximation error is of order $O(\varepsilon^2)$.
+
+It is important to note that the value of $\varepsilon$ has to be chosen carefully. Smaller values can increase the accuracy of the approximation, but can also cause numerical issues due to cancellation.
+
 The implementation is provided in `src/nonlinfunc_ad.hpp`.
 
-## Automatic differentiation
-Automatic differentiation uses basic rules of calculus to find the derivative of combinations functions at point $x$. This means that the differentiation rules for elementary operations are implemented. This is especially useful for functions of our `nonlinfunc` class as exactly the same operators are used to build these functions and they can therefore be differentiated with autodiff. The big disadvantage of this method is that access to the implementation of the functions is necessary.
-For the implementation, the function values and the values of their derivative at point $x$ are stored combined in a vector. For a detailed description of the implementation see ory see [Lecture notebook](https://jschoeberl.github.io/IntroSC/ODEs/implementation_ad.html).
+## Automatic Differentiation
 
-## Excercises
+Automatic differentiation uses the basic rules of calculus to calculate the derivatives of combinations of functions at a point $x$. This means that the differentiation rules for elementary operations are implemented. This is particularly useful for functions of our `NonlinearFunction` class, as exactly the same operators are used to construct these functions. They can therefore be differentiated using automatic differentiation. The main disadvantage of this method is that access to the implementation of the functions is necessary.
 
-### Additional operators
-To fully be able to differentiate functions of the `nonlinfunc` class, three more elementary operators were added to `AutoDiff`:
-* Subtraction of two functions:
-\[
-\frac{\partial (f - g)}{\partial x_i}(x) = \frac{\partial f}{\partial x_i}(x) - \frac{\partial g}{\partial x_i}(x)
-\]
+For the implementation, the function values and the values of their derivatives at a point $x$ are stored together in a vector. For a detailed description of the implementation, see the [lecture notebook](https://jschoeberl.github.io/IntroSC/ODEs/implementation_ad.html).
 
-* Quotient of two functions for $g(x) \neq 0$:
-\[
-\frac{\partial }{\partial x_i} \frac{f}{g}(x) = \frac{\frac{\partial f}{\partial x_i} g - f \frac{\partial g}{\partial x_i}}{g^2} (x)
-\]
-* Additive inverse of a function:
-\[
-\frac{\partial -f}{\partial x_i} = -\frac{\partial f}{\partial x_i}
-\]
+## Exercises
 
-### Additional elementary functions
-To increase the range of use, additional building blocks were implemented. In the same fashion as the `sin` function and its derivative, also `cos`, `exp` and `log` are added to `autodiff.hpp`.
+### Additional Operators
 
-A small test is conducted on the function $f(x, y):=cos(x) * sin(y)$ at $(x, y) = (1, 2)$:
+To fully support the differentiation of functions of the `NonlinearFunction` class, three additional elementary operators were implemented in `AutoDiff`:
 
-| Function | Analytic expression | Expected value | Value provided by 'autodiff.hpp' |
-| --- | --- | --- | --- |
-| $f(x, y)$ | $cos(x) * sin(y)$ | $0.4913$ | $0.4913$ |
-| $\nabla f(x, y)$ | $(-sin(x) * sin(y), cos(x) * cos(y))^{\rm T}$ | $(-0.7651, 0.2248)^{\rm T}$ | $(-0.7651, 0.2248)^{\rm T}$ |
+* **Subtraction of two functions:**
 
-### Test on Legendre-polynomials
-Another interesting test case for the `nonlinear-function` and `AutoDiff` classes are the Legendre-polynomials. They are recursively defined as follows:
-\[
-\begin{eqnarray*}
-  P_0(x) & = & 1 \\
-  P_1(x) & = & x \\
-  P_n(x) & = & \frac{2n-1}{n} x P_{n-1}(x) - \frac{n-1}{n} P_{n-2}(x) \qquad n \geq 2
-  \end{eqnarray*}
-\]
-We test the classes for polynomials up to order 5 in the intervall $x \in [-1, 1]$. For this test the Legendre-polynomials are initialized as members of the `AutoDiff` class. They are then evaluated on the intervall $x \in [-1, 1]$ using a step size of $1e-9$. The derivative is calculated using automatic differentation and both the function values and the values of the derivative are stored in a `.csv` file in `/demos/legendre_test/`. Afterwards a Python script, using `matplotlib.pyplot` creates a plot for the Legendre-polynomials and their derivatives. 
-The values for the Legendre-polynomials themselves can be seen in the following plot:
-'''{figure} pictures/legendre_polynomials.png
-:width: 80 %
-:align: center
+$$
+\frac{\partial (f-g)}{\partial x_i}(x)
+=
+\frac{\partial f}{\partial x_i}(x)
+-
+\frac{\partial g}{\partial x_i}(x)
+$$
 
-Legendre-polynomials of max. degree 5 evaluated on $[-1, 1]$.
-'''
-For the derivative of the polynomials we expect a similar looking plot. However, the degree of the polynomials should be each reduced by one.
-'''{figure} pictures/legendre_derivatives.png
-:width: 80 %
-:align: center
+* **Quotient of two functions**, for $g(x)\neq 0$:
 
-Derivative of Legendre-polynomials of max. degree 5 evaluated on $[-1, 1]$.
-'''
+$$
+\frac{\partial}{\partial x_i}
+\left(\frac{f}{g}\right)(x)
+=
+\frac{
+\frac{\partial f}{\partial x_i}(x)g(x)
+-
+f(x)\frac{\partial g}{\partial x_i}(x)
+}{
+g(x)^2
+}
+$$
 
-### Pendulum test
+* **Additive inverse of a function:**
 
+$$
+\frac{\partial (-f)}{\partial x_i}(x)
+=
+-\frac{\partial f}{\partial x_i}(x)
+$$
 
-#### Mathematical model
+### Additional Elementary Functions
+
+To increase the range of applications, additional elementary functions were implemented. Following the implementation of the `sin` function and its derivative, `cos`, `exp`, and `log` were also added to `autodiff.hpp`.
+
+A small test is conducted using the function
+
+$$
+f(x,y)=\cos(x)\sin(y)
+$$
+
+at the point $(x,y)=(1,2)$:
+
+| Function | Analytic expression | Expected value | Value provided by `autodiff.hpp` |
+|---|---|---|---|
+| $f(x,y)$ | $\cos(x)\sin(y)$ | $0.4913$ | $0.4913$ |
+| $\nabla f(x,y)$ | $(-\sin(x)\sin(y),\cos(x)\cos(y))^{\mathrm T}$ | $(-0.7651,0.2248)^{\mathrm T}$ | $(-0.7651,0.2248)^{\mathrm T}$ |
+
+### Test on Legendre Polynomials
+
+Another interesting test case for the `NonlinearFunction` and `AutoDiff` classes is provided by the Legendre polynomials. They are defined recursively as follows:
+
+$$
+\begin{aligned}
+P_0(x) &= 1,\\
+P_1(x) &= x,\\
+P_n(x) &= \frac{2n-1}{n}xP_{n-1}(x)
+-\frac{n-1}{n}P_{n-2}(x),
+\qquad n\geq 2.
+\end{aligned}
+$$
+
+We test the classes for polynomials up to degree 5 in the interval $x\in[-1,1]$. For this test, the Legendre polynomials are initialized using the `AutoDiff` class. They are then evaluated over the interval $x\in[-1,1]$ using a step size of $10^{-9}$. The derivatives are calculated using automatic differentiation, and both the function values and their derivatives are stored in a `.csv` file in `demos/legendre_test/`.
+
+Afterwards, a Python script using `matplotlib.pyplot` creates plots of the Legendre polynomials and their derivatives.
+
+The values of the Legendre polynomials themselves can be seen in the following plot:
+
+![Legendre polynomials of maximum degree 5 evaluated on [-1, 1]](pictures/legendre_polynomials.png)
+
+*Figure 1: Legendre polynomials of maximum degree 5 evaluated on $[-1,1]$.*
+
+For the derivatives of the polynomials, we expect a similar-looking plot. However, the degree of each polynomial should be reduced by one.
+
+![Derivatives of Legendre polynomials of maximum degree 5 evaluated on [-1, 1]](pictures/legendre_derivatives.png)
+
+*Figure 2: Derivatives of Legendre polynomials of maximum degree 5 evaluated on $[-1,1]$.*
+
+### Pendulum Test
+
+#### Mathematical Model
 
 The pendulum is described by the following system of ordinary differential equations:
 
-\[
+$$
 \begin{aligned}
 \dot{x}_1 &= x_2,\\
 \dot{x}_2 &= -\frac{g}{L}\sin(x_1),
 \end{aligned}
-\]
+$$
 
-where \(x_1\) represents the angular displacement, \(x_2\) the angular velocity, \(L\) the pendulum length, and \(g\) the gravitational acceleration.
+where $x_1$ represents the angular displacement, $x_2$ the angular velocity, $L$ the pendulum length, and $g$ the gravitational acceleration.
 
 The corresponding nonlinear function is
 
-\[
+$$
 f(x)=
 \begin{pmatrix}
 x_2\\
 -\frac{g}{L}\sin(x_1)
 \end{pmatrix}.
-\]
+$$
 
 Its Jacobian matrix is
 
-\[
+$$
 J(x)=
 \begin{pmatrix}
 0 & 1\\
 -\frac{g}{L}\cos(x_1) & 0
 \end{pmatrix}.
-\]
+$$
 
-#### C++ implementation
+#### C++ Implementation
 
 The class `PendulumAD` inherits from `NonlinearFunctionAutoDiff`. This base class provides the implementation of `evaluate()` and `evaluateDeriv()` using automatic differentiation.
 
@@ -160,38 +201,38 @@ int main()
 }
 ```
 
-#### Expected results
+#### Expected Results
 
 For the selected parameters
 
-\[
+$$
 L=2,\qquad g=9.81,\qquad
 x=
 \begin{pmatrix}
 0.5\\
 1.0
 \end{pmatrix},
-\]
+$$
 
 the function values are approximately
 
-\[
+$$
 f(x)=
 \begin{pmatrix}
 1.0\\
 -2.354
 \end{pmatrix}.
-\]
+$$
 
 The expected Jacobian is
 
-\[
+$$
 J(x)=
 \begin{pmatrix}
 0 & 1\\
 -4.3045 & 0
 \end{pmatrix}.
-\]
+$$
 
 The automatically calculated Jacobian can be compared with this analytical result to verify the correctness of the `AutoDiff` implementation.
 
