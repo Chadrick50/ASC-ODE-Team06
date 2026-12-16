@@ -48,7 +48,7 @@ target_link_libraries(tests PRIVATE nanoblas Catch2::Catch2WithMain)
 add_executable(adaptive_test demos/chapter20_tests/adaptive_test.cpp)
 target_link_libraries(adaptive_test PUBLIC nanoblas)
 
-add_executable(adaptive_test demos/chapter20_tests/rk_convergence_test.cpp)
+add_executable(adaptive_test demos/chapter20_tests/rk_order_test.cpp)
 target_link_libraries(adaptive_test PUBLIC nanoblas)
 
 include(CTest)
