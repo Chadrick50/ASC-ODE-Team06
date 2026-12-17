@@ -54,6 +54,12 @@ target_link_libraries(adaptive_test PUBLIC nanoblas)
 add_executable(arenstorf_test demos/chapter20_tests/arenstorf_test.cpp)
 target_link_libraries(arenstorf_test PUBLIC nanoblas)
 
+add_executable(oregonator_test demos/chapter20_tests/oregonator_test.cpp)
+target_link_libraries(oregonator_test PUBLIC nanoblas)
+
+add_executable(oregonator_implicit_test demos/chapter20_tests/oregonator_implicit_test.cpp)
+target_link_libraries(oregonator_implicit_test PUBLIC nanoblas)
+
 include(CTest)
 include(Catch)
 catch_discover_tests(tests)
