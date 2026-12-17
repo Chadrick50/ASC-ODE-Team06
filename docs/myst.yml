@@ -16,7 +16,7 @@ project:
     - file: c17_newtonsolver.md
     - file: chapter18.md
     - file: chapter19.md
-    # - file: c20_adaptive.md
+    - file: c20_adaptive.md
     - file: chapter21.md
     # add more pages of your user manual here, e.g.
    
