@@ -87,6 +87,8 @@ pip install pybind11 numpy matplotlib jupyter ipykernel ipywidgets pythreejs mys
 
 ## Available time-stepping methods
 
+we provide the following time-stepping methods in our fork:
+
 | Method | Type | Order | File | Chapter |
 |---|---|---|---|---|
 | `ExplicitEuler` | explicit | 1 | `src/timestepper.hpp` | 17 |
@@ -95,10 +97,12 @@ pip install pybind11 numpy matplotlib jupyter ipykernel ipywidgets pythreejs mys
 | `CrankNicolson` | implicit | 2 | `src/timestepper.hpp` | 17 |
 | `ExplicitRungeKutta` (e.g. RK4) | explicit | depends on the tableau | `src/explicitRK.hpp` | 19 |
 | `ImplicitRungeKutta` (e.g. Gauss-Legendre, Radau IIA) | implicit | $2s$ / $2s-1$ | `src/implicitRK.hpp` | 19 |
+| `RadauIIA` (2 stages) | implicit, L-stable | 3 | `src/radauIIA.hpp` | 20 |
+| Bogacki-Shampine 3(2) | explicit, embedded | 3 (error estimate of order 2) | `ExplicitRungeKutta` with the tableau from `demos/chapter20_tests/` | 20 |
+| `EmbeddedTimeStepper`, `EmbeddedTimeStepperPair`, `SolveODE_Adaptive` | adaptive step size control for a pair of time-steppers | – | `src/adaptive.hpp` | 20 |
 | `StoermerVerlet` | explicit, symplectic | 2 | `src/verlet.hpp` | 21 |
 | `SolveODE_Newmark`, `SolveODE_Alpha` | implicit, for $M\ddot x = F(x)$ | 2 | `mechsystem/Newmark.hpp` | 21 |
 
-
-
+For adaptive step size control, two time-steppers are combined by `EmbeddedTimeStepperPair`, and `SolveODE_Adaptive` chooses the step size from the difference of their results (see Chapter 20). The Oregonator is solved with Bogacki-Shampine 3(2) (explicit) and with the pair implicit Euler / `RadauIIA` (implicit).
 
    

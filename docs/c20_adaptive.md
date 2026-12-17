@@ -68,8 +68,15 @@ In effect, this function finds areas of the ODE solution that are coarse, and ad
 
 # Arenstorf Orbit
 
-![image](./pictures/arenstorf_orbit.png)
-![image](./pictures/arenstorf_timestep.png)
+```{figure} pictures/arenstorf_orbit.png
+:width: 100%
+:align: center
+```
+```{figure} pictures/arenstorf_timestep.png
+:width: 100%
+:align: center
+```
+
 
 The top image shows one of the solutions to a three-body problem, consisting of a light orbiting probe, the Earth, and the Moon. It is an Arenstorf orbit: a periodic orbit that repeatedly approaches both celestial bodies at a set distance. In this case, the light object conducts a low orbital pass of the Moon, followed by three high-eccentricity orbits of the Earth. Since the reference frame rotates such that the two celestial bodies appear stationary, the Arenstorf orbit does not visually resemble a conical section, but rather acquires this lobed shape.
 
