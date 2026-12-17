@@ -288,7 +288,7 @@ The final values agree closely. The absolute difference in $c_3$ is approximatel
 
 The two solutions were plotted together for all five concentrations. A logarithmic vertical axis was used because the concentrations span several orders of magnitude.
 
-![Oregonator comparison: Explicit Bogacki-Shampine 3(2) vs. Implicit Euler and Radau IIA](docs/pictures/oregonator_comparison.png)
+![Oregonator comparison: Explicit Bogacki-Shampine 3(2) vs. Implicit Euler and Radau IIA](pictures/oregonator_comparison.png)
 
 The plot shows that both methods reproduce the characteristic behaviour over the full integration interval:
 
