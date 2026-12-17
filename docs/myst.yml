@@ -13,6 +13,7 @@ project:
     - file: intro.md
     - file: chapter18.md
     - file: chapter19.md
+    - file: chapter21.md
     # add more pages of your user manual here, e.g.
     - file: c17_timesteppers.md
     - file: c17_ode_demos.md

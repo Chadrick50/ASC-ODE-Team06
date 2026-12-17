@@ -14,6 +14,7 @@
 #include <timestepper.hpp>
 #include <testODEs.hpp>
 #include <fstream>
+#include <verlet.hpp>
 
 
 template<typename TimeStepper>
@@ -205,7 +206,7 @@ void checkOrderRK(const std::string &name, const Vector<> &c,
     printMedianOrder(name.c_str(), orders);
 }
 
-// step counts: asymptotic range, but before rounding errors (~1e-14) dominate
+// choose step counts in asymptotic range but before rounding errors (~1e-14) dominate
 TEST_CASE("convergenceSpring Gauss-Legendre", "[gaussLegendre]") {
     checkOrderRK("Gauss-Legendre s=1", gaussNodes(1), {32, 64, 128, 256, 512}, 2);
     checkOrderRK("Gauss-Legendre s=2", gaussNodes(2), {16, 32, 64, 128, 256}, 4);
@@ -216,4 +217,21 @@ TEST_CASE("convergenceSpring Radau IIA", "[radau]") {
     checkOrderRK("Radau IIA s=1", radauNodes(1), {256, 512, 1024, 2048}, 1);
     checkOrderRK("Radau IIA s=2", radauNodes(2), {16, 32, 64, 128, 256, 512}, 3);
     checkOrderRK("Radau IIA s=3", radauNodes(3), {8, 16, 32, 64, 128}, 5);
+}
+
+TEST_CASE("convergenceSpring stoermerVerlet", "[stoermerVerlet]") {
+    double expectedOrder = 2;
+    std::vector<int> steps = {16, 32, 64, 128, 256, 512, 1024};
+    std::vector<double> orders;
+    for (int step_n : steps) {
+        auto result = solveMassSpring<StoermerVerlet>(step_n);
+        auto resultHalf = solveMassSpring<StoermerVerlet>(step_n * 2);
+        double err = std::hypot(result[0] - 1.0, result[1]);
+        double errHalf = std::hypot(resultHalf[0] - 1.0, resultHalf[1]);
+        double order = std::log2(err / errHalf);
+        INFO("N = " << step_n << ", measured order = " << order);
+        orders.push_back(order);
+        REQUIRE((std::abs(order - expectedOrder) < 0.1));
+    }
+    printMedianOrder("stoermerVerlet", orders);
 }
