@@ -119,7 +119,7 @@ void doStep(double tau, VectorView<double> y) override
 
 $f(y)$ is evalulated. Following this, the function is implemented in a similar manner to the prior Implicit Euler method. ```m_equ``` is set up as an ODE of ```ynew```, and evaluated with the Newton Solver.
 
-# Demonstrations of Time-steppers and Solvers
+## Demonstrations of Time-steppers and Solvers
 
 ## Time-Stepper Convergence Analysis: Mass Spring Example
 
@@ -267,7 +267,7 @@ The Implicit Euler and Crank-Nicholson Methods are stable for all timesteps unde
 
 The Explicit Euler method, however, is dependent on the time step. We can see that the stability threshold for $\tau$ is directly proportional to the value of $RC$.
 
-# Newton Solver
+## Newton Solver
 
 This solver iteratively converges towards a local solution of the equation $f(x) = 0$, via the following formula:
 
