@@ -295,7 +295,11 @@ The final values agree closely. The absolute difference in $c_3$ is approximatel
 
 The two solutions were plotted together for all five concentrations. A logarithmic vertical axis was used because the concentrations span several orders of magnitude.
 
-![Oregonator comparison](pictures/oregonator_comparison.png)
+```{figure} pictures/oregonator_comparison.png
+:width: 100%
+:align: center
+```
+
 The plot shows that both methods reproduce the characteristic behaviour over the full integration interval:
 
 - $c_1$ decreases gradually, with changes associated with the reaction cycle.
