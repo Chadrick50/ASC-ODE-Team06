@@ -301,25 +301,26 @@ and (rtol=10\^{-6}).
 
 #### 7.1 Computational performance
 
-  -----------------------------------------------------------------------
-  Quantity                             Explicit    Implicit Euler + Radau
-                         Bogacki--Shampine 3(2)                       IIA
-  ------------------- ------------------------- -------------------------
-  Accepted steps                     12,640,435                    63,482
+| Quantity | Explicit Bogacki -- Shampine 3(2) | Implicit Radau IIA |
+| --- | --- | --- |
+| Accepted steps | 12640435 | 63482 |
+| Measured runtime | 25.2146 s | 0.220846 s |
 
-  Measured runtime                    25.2146 s                0.220846 s
-  -----------------------------------------------------------------------
 
 The ratio of accepted steps is
 
-\[ `\frac{12\,640\,435}{63\,482}`{=tex}`\approx 199.1`{=tex}. \]
+\[ 
+`\frac{12\,640\,435}{63\,482}`{=tex}`\approx 199.1`{=tex}. 
+\]
 
 Thus, the implicit solver uses approximately 199 times fewer accepted
 steps.
 
 The measured runtime ratio is
 
-\[ `\frac{25.2146}{0.220846}`{=tex}`\approx 114.2`{=tex}. \]
+\[ 
+`\frac{25.2146}{0.220846}`{=tex}`\approx 114.2`{=tex}. 
+\]
 
 For these runs, the implicit implementation is approximately 114 times
 faster. Runtime measurements depend on the machine, compiler, build
