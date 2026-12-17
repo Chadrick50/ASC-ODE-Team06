@@ -1,7 +1,7 @@
 # ASC-ODE
 A package for solving ordinary differential equations
 
-Read the [documentation](https://tuwien-asc.github.io/ASC-ODE-Team06/)
+Read the [documentation](https://Chadrick50.github.io/ASC-ODE-Team06/)
 
 Find theory behind here: https://jschoeberl.github.io/IntroSC/ODEs/ODEs.html
 
