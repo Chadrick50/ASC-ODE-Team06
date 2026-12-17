@@ -75,7 +75,7 @@ ctest --output-on-failure
 
 ### Requirements
 
-- CMake and a C++20 compiler (we used GCC under WSL/Ubuntu)
+- CMake and a C++20 compiler
 - Python 3 with `pybind11` (needed to build `nanoblas` and the Python module `mass_spring`)
 - for the plots: `numpy`, `matplotlib`
 - for the notebooks in `mechsystem/`: `jupyter`, `ipykernel`, `ipywidgets`, `pythreejs`
