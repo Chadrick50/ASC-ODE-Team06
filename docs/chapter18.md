@@ -1,4 +1,4 @@
-# Automatic Differentiation
+# Chapter 18: Automatic Differentiation
 
 Chapter 18 introduces differentiation to the class of nonlinear functions. Two different methods are implemented: numerical differentiation using the central difference quotient and automatic differentiation. Differentiation is particularly useful for methods that require the Jacobian matrix, such as Newton's method, which can in turn be used in implicit ODE solvers.
 

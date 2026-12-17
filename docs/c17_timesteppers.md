@@ -1,5 +1,6 @@
 
-# Time-Stepper Functions
+# Chapter 17: Implementing time-stepping methods
+## Time-Stepper Functions
 
 We are presented with a system, and are tasked with generating a discreet simulation of said system, with a certain time resolution $\tau = t_{k+1} - t_k$. Our system can be expressed via an array of points $y_1 ... y_n \in \mathbb{R}^n$, representing the list of n-dimensional simulated system values at time steps 1 to n.
 
