@@ -4,6 +4,7 @@
 #include <memory>
 #include <iomanip>
 #include <stdexcept>
+#include <chrono>
 
 #include "../../src/nonlinfunc.hpp"
 #include "../../src/explicitRK.hpp"
@@ -226,12 +227,21 @@ int main()
 
         std::cout << "Running adaptive Oregonator simulation...\n";
 
+        auto start = std::chrono::steady_clock::now();
+
         SolveODE_Adaptive_Scaled(
             stepper,
             tend,
             tau_initial,
             y,
             callback);
+
+        auto end = std::chrono::steady_clock::now();
+
+        double elapsed =
+            std::chrono::duration<double>(end - start).count();
+
+        std::cout << "Elapsed time = " << elapsed << " seconds\n";
 
         file.close();
 
