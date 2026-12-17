@@ -12,8 +12,8 @@ project:
   toc:
     - file: intro.md
     - file: c17_timesteppers.md
-    - file: c17_ode_demos.md
-    - file: c17_newtonsolver.md
+    # - file: c17_ode_demos.md
+    # - file: c17_newtonsolver.md
     - file: chapter18.md
     - file: chapter19.md
     - file: c20_adaptive.md
