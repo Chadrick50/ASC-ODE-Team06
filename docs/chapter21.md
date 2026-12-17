@@ -7,7 +7,7 @@ Code and tests for systems with distance constraints using Lagrange multipliers 
 
 ## general setup
 
-### From the `Newmark` branch
+### Code from the `Newmark` branch
 
 All files are located in the directory `mechsystem/`, we used the following: 
 
@@ -31,6 +31,9 @@ All files are located in the directory `mechsystem/`, we used the following:
 - Python bindings for `DistanceConstraint` and for masses with initial velocity in `bind_mass_spring.cpp`.
 - `mechsystem/mss_view.py` and `mechsystem/experiments.ipynb`: visualization and experiments.
 - an additional stopping criterion for `NewtonSolver` in `src/Newton.hpp`.
+- `src/verlet.hpp`: the time-stepper `StoermerVerlet`, and `SecondOrderAsFirstOrder`, which turns $q'' = a(q)$ into a first order system.
+- `SimulateMSS_Verlet` in `mass_spring.hpp`: Störmer-Verlet for mass-spring systems without constraints.
+- `demos/pendulum_energy.cpp`, `mechsystem/chain_verlet.cpp`, `mechsystem/pendulum_dae.cpp` and the corresponding plot scripts for the exercises on energy and constraints.
 
 ### Notes on the build
 
@@ -80,15 +83,6 @@ python3 test_mass_spring.py
 ```
 
 **Notebook** `mass_spring.ipynb` visualizes the system in 3D. It can be opened in VS Code, using the Python environment in which the packages above are installed. The last cell animates the system in a long loop and can be stopped with the *Interrupt* button.
-
-<!-- TODO: optional screenshot of the notebook, e.g.
-```{figure} pictures/mass_spring_notebook.png
-:width: 60%
-:align: center
-
-3D visualization of the mass-spring system in the notebook.
-```
--->
 
 ### Distance constraints
 
@@ -145,9 +139,9 @@ Left: deviation of the length from $\ell = 1$. Right: force in the spring and in
 | $\max_t \lvert \ell(t) - 1 \rvert$ | $2,94 \cdot 10^{-2}$ | $3,4 \cdot 10^{-11}$ |
 | maximal rod force | $29,41$ | $29,42$ |
 
-**read again!!: Discussion**
+**Discussion**
 - With the distance constraint the length stays at $1$ up to rounding errors ($\sim 10^{-16}$) most of the time. Shortly before the upper turning points the deviation jumps to about $3 \cdot 10^{-11}$, most probably because Newton's method stops with a residual of the size of its tolerance. Afterwards the deviation decreases geometrically: the multiplier rows of the generalized-$\alpha$ method read $(1-\alpha_f)\,c(x_{n+1}) + \alpha_f\,c(x_n) = 0$, so $c(x_{n+1}) = -\tfrac{\alpha_f}{1-\alpha_f}\,c(x_n) = -\rho_\infty\, c(x_n)$. With $\rho_\infty = 0.8$ the deviation is reduced by the factor $0.8$ per step, which is the straight line in the logarithmic plot. With the spring the length oscillates with amplitude $\sim 3 \cdot 10^{-2}$.
-- The force on the mass is $2\lambda\,(p_{\text{mass}} - p_{\text{fix}})$, so a pulling rod has $\lambda < 0$ and the rod force is $-2\lambda\ell$. For a pendulum released horizontally, energy conservation gives $v^2 = 2g\ell$ at the lowest point, so the rod force there is $mg + mv^2/\ell = 3mg = 29.43$. We measure $29.42$; the small difference is caused by the numerical damping of the generalized-$\alpha$ method with $\rho_\infty = 0.8$.
+- The force on the mass is $2\lambda\,(p_{\text{mass}} - p_{\text{fix}})$, so a pulling rod has $\lambda < 0$ and the rod force is $-2\lambda\ell$. For a pendulum released horizontally, energy conservation gives $v^2 = 2g\ell$ at the lowest point, so the rod force there is $mg + mv^2/\ell = 3mg = 29,43$. We measure $29,42$; the small difference is most probably caused by the numerical damping of the generalized-$\alpha$ method with $\rho_\infty = 0.8$.
 - The same force explains the spring result: at the lowest point the spring is stretched by $3mg/k = 0.0294$, which matches the measured maximal deviation of the length and also the maximla spring force $29,41$.
 - The spring pendulum slowly falls behind the rigid one: since the spring is stretched, the pendulum is effectively slightly longer and has a longer period. Near the upper turning points the spring force even becomes slightly negative (compression).
 
@@ -201,7 +195,7 @@ Crane with $k = 10^6$: vertical displacement of the jib tip (left) and $y$-posit
 ```
 
 - With $k = 10^4$ the structure is very (even too) soft: the tip of the jib sagged by more than $2$, which is no longer a vibration but a collapse of the structure.
-- With $k = 10^6$ the tip oscillates between $0$ and about $-0.04$, i.e. around the static deflection $\delta \approx 0.02$ with amplitude $\delta$. This is the typical response to a suddenly applied load. The period of about $0.33$ is close to the rough estimate $2\pi\sqrt{\delta/g} \approx 0.28$. Since $\omega\,\Delta t \approx 0.04$ is small, the generalized-$\alpha$ method hardly damps this vibration. The load is attached off-centre, so the jib is slightly twisted and the load moves by about $\pm 0.007$ in $y$-direction.
+- With $k = 10^6$ the tip oscillates between $0$ and about $-0.04$, we can observe a deflection with an amplitude of about $0.02$. Since $\omega\,\Delta t \approx 0.04$ is small, the generalized-$\alpha$ method hardly damps this vibration. The load is attached off-centre, so the jib is slightly twisted and the load moves by about $\pm 0.007$ in $y$-direction.
 - Note that with $k = 10^5$ and $10^6$ the originally provided Newton's method did not converge at first: the residual stagnated at the level of rounding errors, which are amplified by the stiffness $k$, slightly above the absolute tolerance $10^{-10}$. We therefore added a second stopping criterion to `NewtonSolver` in `src/Newton.hpp`: Newton's method also stops if the update is negligible, $\|\Delta x\| < 10^{-8}(1 + \|x\|)$. Due to the quadratic convergence the error after such a step is of the order of $10^{-16}$. All other tests still pass.
 
 #### Double pendulum with distance constraints
@@ -228,9 +222,127 @@ Three masses $m = 1$ form an equilateral triangle with radius $r = 0.5$ at dista
 Spinning top: precession (left) and nutation (right).
 ```
 
-- Due to gravity the axis precesses around the vertical. For a fast top the precession rate is approximately $\Omega \approx Mgh/(I_3\,\omega)$ with $M = 3m$ and $I_3 = 3mr^2$, which gives $1.31$. We measure $1.56$.
+- Due to gravity the axis precesses around the vertical. From literature we know that for a fast top the precession rate is approximately $\Omega \approx Mgh/(I_3\,\omega)$ with $M = 3m$ and $I_3 = 3mr^2$, which gives $1.31$. We measure $1.56$.
 - The tilt oscillates between $30^\circ$ and $52^\circ$ (nutation). Since the top is released with spin only and no precession velocity, it first falls down and only then starts to precess. At the upper turning points of the nutation the precession almost stops, which gives the waves in $\varphi$.
 - The deviation from the formula is expected: it only holds for a fast top. Here the moment of inertia about a transverse axis through the fix, $I_1 = 3m(h^2 + r^2/2) = 3.375$, is $4.5$ times larger than $I_3 = 0.75$, and $\omega = 30$ is only at the border of the fast-top regime.
+
+
+### Energy of the pendulum
+
+We simulated the pendulum $\alpha'' = -\tfrac{g}{\ell}\sin\alpha$ with $g = 9.81$, $\ell = 1$, written as first order system $y = (\alpha, \alpha')$, released at $\alpha_0 = 1$ (about $57^\circ$) with zero velocity. The energy
+
+$$
+E = \tfrac12 \ell^2 \alpha'^2 + g\ell\,(1 - \cos\alpha)
+$$
+
+is constant for the exact solution. We simulated about $1000$ periods ($T = 2006$) with $200\,000$ steps ($\tau \approx 0.01$) using explicit Euler, implicit Euler, Crank-Nicolson and Störmer-Verlet.
+
+**Störmer-Verlet** For second order systems $q'' = a(q)$, written as $y = (q, v)$, one step reads
+
+$$
+v_{n+1/2} = v_n + \tfrac{\tau}{2}\,a(q_n), \qquad
+q_{n+1} = q_n + \tau\, v_{n+1/2}, \qquad
+v_{n+1} = v_{n+1/2} + \tfrac{\tau}{2}\,a(q_{n+1}) .
+$$
+
+The method is explicit, of order 2 and symplectic. It is implemented as `StoermerVerlet` in `src/verlet.hpp`. The test `convergenceSpring stoermerVerlet` measures a median order of $2.00$.
+
+The programs are run with:
+
+```bash
+./tests "[stoermerVerlet]"
+./pendulum_energy
+python3 ../demos/plotPendulumEnergy.py
+```
+
+```{figure} pictures/pendulum_energy.png
+:width: 100%
+:align: center
+
+Left: energy over time. Right: maximal energy error over 5 periods for Crank-Nicolson and Störmer-Verlet.
+```
+
+| Method | $E(T)/E(0)$ |
+|---|---|
+| explicit Euler | $213.9$ |
+| implicit Euler | $1.0 \cdot 10^{-17}$ |
+| Crank-Nicolson | $0.99996$ |
+| Störmer-Verlet | $0.99984$ |
+
+**Discussion**
+- Explicit Euler increases the energy. As soon as $E > 2g\ell$ the pendulum no longer swings but rotates, and the energy keeps growing more slowly.
+- Implicit Euler damps the energy exponentially, the pendulum comes to rest. From $t \approx 400$ on the energy stays at about $10^{-17}$: the angle is then only about $10^{-9}$, so the residual of the implicit equation at the old solution is already below the absolute Newton tolerance $10^{-10}$, Newton's method makes no step and the solution freezes. This is an effect of the tolerance, not of the method.
+- Crank-Nicolson and Störmer-Verlet are indistinguishable in the left plot. The right plot shows that their energy error oscillates within each period, but does not grow over $1000$ periods: about $3.7 \cdot 10^{-5}$ for Crank-Nicolson and $2.2 \cdot 10^{-4}$ for Störmer-Verlet. Crank-Nicolson is more accurate, but implicit, i.e. it needs Newton's method in every step, while Störmer-Verlet is explicit.
+
+### Störmer-Verlet for mass-spring systems and stability
+
+`SimulateMSS_Verlet(mss, tend, steps, callback)` in `mass_spring.hpp` simulates a `MassSpringSystem` without constraints with Störmer-Verlet. Since `MSS_Function` only provides the accelerations $a(q)$, the class `SecondOrderAsFirstOrder` in `src/verlet.hpp` turns it into the first order system $y' = (v, a(q))$.
+
+**Stability limit** Linearized at an equilibrium, the system reads $\ddot q = J q$, where $J$ is the Jacobian of `MSS_Function`. The eigenvalues of $-J$ are the squared eigenfrequencies $\omega_j^2$. For a single oscillation with frequency $\omega$, Störmer-Verlet is stable if and only if $\tau\omega \le 2$, so for the whole system
+
+$$
+\tau_{\max} = \frac{2}{\omega_{\max}} .
+$$
+
+**Chain** We used a chain of $N = 10$ masses $m = 1$ between two fixes, connected by springs with $k = 100$ and rest length $1$, without gravity. The masses have distance $1.1$, so the springs are pre-stretched and the chain is also stiff in transverse direction. The straight chain is an equilibrium. The highest frequency belongs to a longitudinal oscillation, for which
+
+$$
+\omega_{\max} = 2\sqrt{k/m}\,\sin\Big(\frac{N\pi}{2(N+1)}\Big).
+$$
+
+`mechsystem/chain_verlet.cpp` computes the largest eigenvalue of $-J$ with the power method, and finds the largest stable time step by bisection: starting from a random perturbation of size $10^{-3}$, a time step is considered unstable if the deviation from the equilibrium exceeds $1$ within $5000$ steps.
+
+```bash
+cd build/mechsystem
+./chain_verlet
+python3 ../../mechsystem/plot_chain_verlet.py
+```
+
+| | value |
+|---|---|
+| $\omega_{\max}$, formula | $19.796429$ |
+| $\omega_{\max}$, power method | $19.796429$ |
+| $\tau_{\max} = 2/\omega_{\max}$ | $0.10102832$ |
+| $\tau_{\max}$, simulation | $0.10102838$ |
+
+```{figure} pictures/chain_verlet.png
+:width: 80%
+:align: center
+
+Maximal deviation from the equilibrium within 5000 steps, for time steps around $2/\omega_{\max}$. Values of $10^{10}$ mean that the simulation blew up.
+```
+
+**Discussion**
+- The largest eigenvalue from the power method agrees with the formula to all digits shown, which also confirms the exact Jacobian of `MSS_Function`.
+- The largest stable time step found in the simulation agrees with $2/\omega_{\max}$ up to a relative difference of about $6 \cdot 10^{-7}$. It is slightly larger, since exactly at $\tau\omega_{\max} = 2$ the deviation grows only linearly, and slightly above only slowly, so it does not reach the threshold within $5000$ steps.
+- Below the limit the deviation stays at about $2 \cdot 10^{-3}$, just above the limit it explodes. The time step of an explicit method is thus limited by the highest frequency of the system, here the fast longitudinal oscillation of neighbouring masses, even if one is only interested in slow motions.
+
+### Pendulum as DAE
+
+We simulated the pendulum with a distance constraint, as in the exercise on distance constraints, with the generalized-$\alpha$ method for $\rho_\infty = 1$ and $\rho_\infty = 0.8$, $\tau = 0.01$ and $t \in [0, 10]$. In every step we recorded the constraint $c(x) = |x|^2 - \ell^2$ and the Lagrange parameter $\lambda$.
+
+```bash
+cd build/mechsystem
+./pendulum_dae
+python3 ../../mechsystem/plot_pendulum_dae.py
+```
+
+```{figure} pictures/pendulum_dae.png
+:width: 100%
+:align: center
+
+Constraint $|c(x)|$, Lagrange parameter $\lambda$ and a zoom of $\lambda$ for $t \in [4.0, 4.3]$.
+```
+
+| | $\rho_\infty = 1$ | $\rho_\infty = 0.8$ |
+|---|---|---|
+| simulation | stopped at $t = 5.54$ (Newton did not converge) | finished |
+| $\max \lvert c(x) \rvert$ | $5.0 \cdot 10^{-9}$ (until the stop) | $6.9 \cdot 10^{-11}$ |
+
+**Discussion**
+- The multiplier rows of the generalized-$\alpha$ method give $c(x_{n+1}) = -\rho_\infty\, c(x_n)$. For $\rho_\infty = 0.8$ errors in the constraint are reduced by the factor $0.8$ per step. For $\rho_\infty = 1$ they are never reduced, they only change their sign. Thus $|c(x)|$ increases stepwise, since every small remaining error of Newton's method is kept.
+- For $\rho_\infty = 1$, $\lambda$ starts to oscillate from step to step at about $t \approx 4$. The oscillation grows exponentially up to about $\pm 8000$, until Newton's method does not converge any more at $t = 5.54$. For $\rho_\infty = 0.8$, $\lambda$ stays smooth.
+- Without numerical damping, high-frequency errors in the Lagrange parameter are not damped for such a differential-algebraic equation. This is why $\rho_\infty < 1$ is used for systems with constraints.
 
 ## How to reproduce
 
@@ -262,5 +374,20 @@ cd build
 ./tests "[derivative]"
 ```
 
-for the first four experiments:
+for the mechanical system experiments:
+
 open `mechsystem/experiments.ipynb` in VS Code (Python environment with the packages above is required) and run the cells in order. After rebuilding the module, the kernel has to be restarted.
+
+Energy and constraints:
+
+```bash
+cd build
+./tests "[stoermerVerlet]"
+./pendulum_energy
+python3 ../demos/plotPendulumEnergy.py
+cd mechsystem
+./chain_verlet
+python3 ../../mechsystem/plot_chain_verlet.py
+./pendulum_dae
+python3 ../../mechsystem/plot_pendulum_dae.py
+```
