@@ -95,7 +95,7 @@ Since the classic Runge-Kutta does not have adaptive time spacing, our time step
 
 # Oregonator Exercise — Adaptive Solution of a Stiff ODE System
 
-## 1. Objective
+## Objective
 
 The objective is to solve the Oregonator model, a simplified model of the Belousov–Zhabotinsky chemical reaction, over the interval $t\in[0,300]$ using two adaptive time-stepping approaches:
 
@@ -104,7 +104,7 @@ The objective is to solve the Oregonator model, a simplified model of the Belous
 
 The comparison demonstrates the effect of stiffness on explicit methods and the advantages of an appropriate implicit method.
 
-## 2. Oregonator model
+## Oregonator model
 
 The five state variables represent the concentrations of the following chemical species:
 
@@ -147,13 +147,13 @@ $$
 
 The model exhibits oscillatory behaviour. Its concentrations have very different magnitudes, and some components change rapidly over short time intervals.
 
-## 3. Stiffness
+## Stiffness
 
 The Oregonator is a stiff system. Its equations contain rate constants with widely differing magnitudes, particularly $k_2=1.6\cdot10^9$ and $k_4=4.0\cdot10^7$. The Jacobian consequently has eigenvalues associated with widely separated time scales; the exercise description notes eigenvalues reaching approximately $-4\cdot10^5$.
 
 For an explicit method, stability can force very small time steps even when the solution changes relatively slowly. An implicit method with suitable stability properties can often use much larger steps.
 
-## 4. Adaptive error control
+## Adaptive error control
 
 Both simulations use the same absolute and relative tolerances:
 
@@ -182,7 +182,7 @@ $$
 
 The adaptive controller changes the next step size based on the estimated error.
 
-## 5. Explicit method: Bogacki–Shampine 3(2)
+## Explicit method: Bogacki–Shampine 3(2)
 
 The explicit simulation uses the Bogacki–Shampine embedded Runge–Kutta pair. It provides two approximations from the same stages:
 
@@ -193,7 +193,7 @@ Their difference estimates the local error and controls the step size. The highe
 
 The explicit solver is straightforward to evaluate, but its stability restriction is severe for the stiff Oregonator system. Consequently, it requires a very large number of accepted steps.
 
-## 6. Implicit method: implicit Euler and Radau IIA
+## Implicit method: implicit Euler and Radau IIA
 
 The implicit simulation uses an embedded pair consisting of:
 
@@ -202,7 +202,7 @@ The implicit simulation uses an embedded pair consisting of:
 
 Both approximations are computed over the same time interval. Their difference estimates the error, and the Radau IIA result advances the solution.
 
-### 6.1 Radau IIA method
+### Radau IIA method
 
 The two-stage Radau IIA method has coefficient matrix $A$, weights $b$, and nodes $c$:
 
@@ -243,11 +243,11 @@ $$
 
 Radau IIA is L-stable and is therefore suitable for stiff differential equations. Each implicit step is more expensive than an explicit step because it requires nonlinear solves and Jacobian evaluations. However, the method can take far fewer steps on a stiff problem.
 
-## 7. Numerical results
+## Numerical results
 
 Both methods were run over $t\in[0,300]$, with $atol=10^{-12}$ and $rtol=10^{-6}$.
 
-### 7.1 Computational performance
+### Computational performance
 
 | Quantity | Explicit Bogacki–Shampine 3(2) | Implicit Euler + Radau IIA |
 |:--|--:|--:|
@@ -270,7 +270,7 @@ $$
 
 For these runs, the implicit implementation is approximately 114 times faster. Runtime depends on the machine, compiler, build configuration, and system load. The step-count comparison is a more direct indication of the difference in work required by the adaptive methods.
 
-### 7.2 Final concentrations
+### Final concentrations
 
 The following table gives the concentrations at the final time $T=300$. Scientific notation is written as ordinary text to keep the table compatible with GitHub Markdown rendering.
 
@@ -284,11 +284,11 @@ The following table gives the concentrations at the final time $T=300$. Scientif
 
 The final values agree closely. The absolute difference in $c_3$ is approximately $1.04\cdot10^{-12}$. Since this concentration is itself very small, relative differences should be interpreted together with absolute differences and the chosen error scaling.
 
-## 8. Comparison of concentration plots
+## Comparison of concentration plots
 
 The two solutions were plotted together for all five concentrations. A logarithmic vertical axis was used because the concentrations span several orders of magnitude.
 
-**Figure: Oregonator — explicit versus implicit adaptive solver.**
+![Oregonator comparison: Explicit Bogacki-Shampine 3(2) vs. Implicit Euler and Radau IIA](docs/pictures/oregonator_comparison.png)
 
 The plot shows that both methods reproduce the characteristic behaviour over the full integration interval:
 
@@ -302,7 +302,7 @@ The explicit and implicit curves nearly overlap. Small differences are most visi
 
 The explicit CSV contains more than 12 million accepted solution points. For plotting, the explicit data were downsampled by selecting every 1000th row, while all rows of the much smaller implicit output were retained. This reduces plotting memory and rendering time. Downsampling is only used for visualization; it does not change either numerical simulation.
 
-## 9. Discussion
+## Discussion
 
 The results demonstrate the effect of stiffness on adaptive time integration. The explicit Bogacki–Shampine method requires more than 12.6 million accepted steps to integrate the system over the chosen interval. The implicit Euler–Radau IIA pair requires only about 63,500 accepted steps.
 
@@ -312,7 +312,7 @@ The two methods produce very similar final concentrations and nearly overlapping
 
 The comparison illustrates why implicit, L-stable methods such as Radau IIA are often preferred for stiff ordinary differential equations, whereas explicit Runge–Kutta methods are often more effective for non-stiff problems.
 
-## 10. Reproducing the simulations
+## Reproducing the simulations
 
 The tests are located in `demos/chapter20_tests/`:
 
@@ -345,7 +345,7 @@ python3 demos/chapter20_tests/plot_oregonator_comparison.py
 
 The large CSV output files are generated simulation data and should generally be kept out of version control. They can be excluded using `.gitignore`.
 
-## 11. Conclusion
+## Conclusion
 
 The Oregonator system was successfully integrated with both explicit and implicit adaptive methods. Both methods produced closely agreeing solutions and reproduced the characteristic oscillations of the model.
 
